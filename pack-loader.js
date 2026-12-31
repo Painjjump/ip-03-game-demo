@@ -8,6 +8,10 @@
 (function () {
 	'use strict';
 
+	// 重新导出游戏后要改 VERSION（可用提交短哈希）和下面的分片清单：
+	// 分片 URL 带上 VERSION，才能长期缓存又不会把新旧分片拼在一起。
+	const VERSION = '2112d20';
+
 	// split 的后缀是 aa, ab, ...；重新导出后分片数量会变，改这里即可。
 	const PACKS = [
 		{ name: 'index.pck', type: 'application/octet-stream', parts: ['aa', 'ab', 'ac', 'ad', 'ae'] },
@@ -15,11 +19,11 @@
 	];
 
 	function partUrl(pack, suffix) {
-		return pack.name + '.part-' + suffix;
+		return pack.name + '.part-' + suffix + '?v=' + VERSION;
 	}
 
 	async function fetchPart(url) {
-		const response = await fetch(url, { cache: 'no-cache' });
+		const response = await fetch(url);
 		if (!response.ok) {
 			throw new Error('分片加载失败：' + url + '（HTTP ' + response.status + '）');
 		}

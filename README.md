@@ -26,7 +26,7 @@ Cloudflare Workers 静态资源单文件上限 25 MiB，而 Godot 导出包远�
 按顺序拼成 `Blob` 并用 `URL.createObjectURL` 生成 blob URL，再把引擎对 `index.pck` / `index.wasm` 的请求重定向到该 blob，
 因此不需要 R2，也不改动任何游戏资源内容。
 
-重新导出游戏后需要重新切分并更新 `pack-loader.js` 里 `PACKS` 的分片清单：
+重新导出游戏后需要重新切分，并更新 `pack-loader.js` 里的 `VERSION`（换成新提交短哈希）和 `PACKS` 分片清单：
 
 ```bash
 split -b 20M index.pck index.pck.part-
@@ -36,3 +36,5 @@ rm index.pck index.wasm
 
 > 注意：`index.html` 不再加载 `coi-serviceworker.min.js`。本次导出 `GODOT_THREADS_ENABLED = false`，不需要跨源隔离，
 > 而该脚本会在首次访问时整页重载一次，导致 121 MB 资源下载两遍。如果以后开启线程导出，需要恢复这一行。
+
+分片 URL 形如 `index.pck.part-aa?v=<VERSION>`，配合根目录 `_headers` 的长期缓存；重新导出时改 `VERSION`，旧缓存自然失效。
